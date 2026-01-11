@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Угадай букву - Английский алфавит</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js"></script>
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    
+    <!-- Облака для фона -->
+    <div class="cloud" style="width: 150px; height: 60px; top: 10%; animation-delay: 0s; background: rgba(255, 255, 255, 0.9);"></div>
+    <div class="cloud" style="width: 120px; height: 50px; top: 30%; animation-delay: -5s; animation-duration: 25s; background: rgba(255, 255, 255, 0.9);"></div>
+    <div class="cloud" style="width: 140px; height: 55px; top: 60%; animation-delay: -10s; animation-duration: 30s; background: rgba(255, 255, 255, 0.9);"></div>
+    
+    <!-- Скрытый аудио элемент для звуков -->
+    <audio id="correct-sound" preload="auto">
+        <!-- Если у вас есть звуковой файл, замените этот src -->
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mp3">
+    </audio>
+    
+    <div class="container">
+        <!-- Главное меню -->
+        <div id="main-menu">
+            <h1 class="logo">Угадай <span>букву</span></h1>
+            <p class="tagline">Весёлая игра для детей! Послушай букву и найди её среди шести красочных букв на экране!</p>
+            
+            <div class="menu-buttons">
+                <button class="menu-btn blink" id="play-btn">
+                    <i class="fas fa-play-circle"></i> Играть
+                </button>
+                <button class="menu-btn" id="alphabet-btn">
+                    <i class="fas fa-book"></i> Английский алфавит
+                </button>
+                <button class="menu-btn" id="how-to-play-btn">
+                    <i class="fas fa-question-circle"></i> Как играть
+                </button>
+            </div>
+            
+            <div class="instructions">
+                <p><strong>Игра поможет выучить английский алфавит!</strong> Слушай букву, смотри на яркие буквы на экране и нажимай на ту, которую услышал.</p>
+            </div>
+        </div>
+        
+        <!-- Игровой экран -->
+        <div id="game-screen">
+            <div class="game-header">
+                <div class="score-container">
+                    <div class="score-box">
+                        <div class="score-label">Счет</div>
+                        <div class="score-value" id="score">0</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-label">Правильно</div>
+                        <div class="score-value" id="correct-count">0</div>
+                    </div>
+                    <div class="score-box">
+                        <div class="score-label">Рекорд</div>
+                        <div class="score-value" id="high-score">0</div>
+                    </div>
+                </div>
+                
+                <div class="game-controls">
+                    <button class="control-btn restart" id="restart-btn">
+                        <i class="fas fa-redo"></i> Рестарт
+                    </button>
+                    <button class="control-btn pause" id="pause-btn">
+                        <i class="fas fa-pause"></i> Пауза
+                    </button>
+                    <button class="control-btn" id="menu-btn">
+                        <i class="fas fa-home"></i> Меню
+                    </button>
+                </div>
+            </div>
+            
+            <div class="game-area">
+                <div class="voice-instruction">
+                    <div class="instruction-text">Послушай букву и найди её среди букв ниже!</div>
+                    
+                    <div class="listening-section">
+                        <div class="speaker-icon">
+                            <i class="fas fa-volume-up"></i>
+                        </div>
+                        <div class="pronunciation-text" id="letter-pronunciation">
+                            Буква называется "кей"
+                        </div>
+                    </div>
+                    
+                    <div class="timer-container">
+                        <div class="timer-label">Время:</div>
+                        <div class="timer-circle" id="timer">10</div>
+                    </div>
+                    
+                    <div class="voice-settings">
+                        <div style="text-align: center; margin-bottom: 10px; font-weight: bold; color: white; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3); font-size: 1.4rem;">
+                            Настройки голоса:
+                        </div>
+                        <div class="voice-options">
+                            <div class="voice-option active" id="voice-slow">
+                                Медленно и чётко
+                            </div>
+                            <div class="voice-option" id="voice-normal">
+                                Обычная скорость
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="speak-btn" id="speak-btn">
+                        <i class="fas fa-volume-up"></i> Произнести букву ещё раз
+                    </button>
+                </div>
+                
+                <!-- Контейнер с 6 буквами: 3 сверху и 3 снизу -->
+                <div class="letters-choice-container" id="letters-choice-container">
+                    <div class="letters-row" id="top-letters-row">
+                        <!-- 3 буквы сверху будут добавляться сюда -->
+                    </div>
+                    <div class="letters-row" id="bottom-letters-row">
+                        <!-- 3 буквы снизу будут добавляться сюда -->
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <p><strong>Нажми на букву, которую только что услышал!</strong> Если не помнишь, нажми кнопку "Произнести букву ещё раз". У тебя есть 10 секунд, чтобы выбрать правильную букву!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Экран алфавита -->
+        <div id="alphabet-screen">
+            <div class="alphabet-header">
+                <h2 class="alphabet-title">Английский алфавит</h2>
+                
+                <div class="alphabet-controls">
+                    <button class="control-btn" id="alphabet-back-btn">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </button>
+                </div>
+            </div>
+            
+            <div class="alphabet-container" id="alphabet-container">
+                <!-- Буквы алфавита будут добавляться сюда -->
+            </div>
+            
+            <div class="instructions">
+                <p><strong>Нажми на любую букву, чтобы услышать, как она произносится!</strong> Это поможет тебе лучше запомнить английский алфавит.</p>
+            </div>
+        </div>
+        
+        <!-- Экран окончания игры -->
+        <div id="game-over-screen">
+            <div class="game-over-content">
+                <h2 class="game-over-title">Игра Завершена!</h2>
+                <div class="final-stats">
+                    <div class="final-stat">
+                        <div class="final-stat-value" id="final-score">0</div>
+                        <div class="final-stat-label">Твой счет</div>
+                    </div>
+                    <div class="final-stat">
+                        <div class="final-stat-value" id="final-correct">0</div>
+                        <div class="final-stat-label">Правильных букв</div>
+                    </div>
+                    <div class="final-stat">
+                        <div class="final-stat-value" id="final-record">0</div>
+                        <div class="final-stat-label">Рекорд</div>
+                    </div>
+                </div>
+                <div class="game-over-buttons">
+                    <button class="game-over-btn restart" id="game-over-restart-btn">
+                        <i class="fas fa-redo"></i> Играть снова
+                    </button>
+                    <button class="game-over-btn menu" id="game-over-menu-btn">
+                        <i class="fas fa-home"></i> Главное меню
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+</body>
+</html>
